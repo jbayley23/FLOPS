@@ -1,6 +1,6 @@
 # FLOPS Calculator
 
-**FLOPS (Frontier League OPS Equivalent)** estimates what a player's OPS from another league might look like in the Frontier League.
+**https://jbayley23.github.io/FLOPS/ FLOPS (Frontier League OPS Equivalent)** estimates what a player's OPS from another league might look like in the Frontier League.
 
 ## How to use
 

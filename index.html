@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FLOPS Calculator</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+      padding: 50px;
+    }
+    h1 { font-size: 36px; }
+    input, select, button {
+      padding: 10px;
+      margin: 10px;
+      font-size: 16px;
+    }
+    .result {
+      margin-top: 20px;
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .comparison {
+      margin-top: 10px;
+      font-size: 18px;
+    }
+    .good { color: #4ade80; }
+    .bad { color: #f87171; }
+
+    .section {
+      margin-top: 40px;
+      padding: 20px;
+      background: #1e293b;
+      border-radius: 10px;
+      text-align: left;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .step {
+      margin-bottom: 15px;
+    }
+
+    .formula {
+      font-family: monospace;
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body>
+
+  <h1> FLOPS Calculator</h1>
+  <p>Frontier League OPS Equivalent</p>
+
+  <label>Select League:</label><br>
+  <select id="league">
+    <option value="d1mid">D1 Mid Major</option>
+    <option value="d1p5">D1 Power 5</option>
+    <option value="naia">NAIA</option>
+    <option value="d2">D2 NCAA</option>
+    <option value="aa">AA</option>
+  </select>
+
+  <br>
+
+  <label>Enter Player OPS:</label><br>
+  <input type="number" id="ops" step="0.001" placeholder="e.g. 0.900">
+
+  <br>
+
+  <button onclick="calculate()">Calculate FLOPS</button>
+
+  <div class="result" id="result"></div>
+  <div class="comparison" id="comparison"></div>
+
+  <!--  Walkthrough Section -->
+  <div class="section" id="walkthrough">
+    <h2> How FLOPS is Calculated</h2>
+    <div id="steps">
+      Enter a player OPS to see the step-by-step breakdown.
+    </div>
+  </div>
+
+  <script>
+    const leagues = {
+      d1mid: { name: "D1 Mid Major", ops: 0.775, factor: 0.82 },
+      d1p5: { name: "D1 Power 5", ops: 0.740, factor: 0.92 },
+      naia: { name: "NAIA", ops: 0.810, factor: 0.66 },
+      d2: { name: "D2 NCAA", ops: 0.800, factor: 0.78 },
+      aa: { name: "AA", ops: 0.720, factor: 1.24 }
+    };
+
+    const FL_OPS = 0.750;
+
+    function calculate() {
+      const leagueKey = document.getElementById("league").value;
+      const playerOps = parseFloat(document.getElementById("ops").value);
+
+      if (isNaN(playerOps)) {
+        document.getElementById("result").innerText = "Please enter a valid OPS.";
+        document.getElementById("comparison").innerText = "";
+        document.getElementById("steps").innerText = "";
+        return;
+      }
+
+      const league = leagues[leagueKey];
+
+      // Step 0: Regression
+let regressionWeight = 0.2;
+
+// stronger regression for small samples (future upgrade ready)
+const adjustedOps = (playerOps * (1 - regressionWeight)) + (league.ops * regressionWeight);
+      // Step 1: OPS Index
+      const opsIndex = adjustedOps / league.ops;
+
+      // Step 2: Translate
+      const translatedIndex = opsIndex * league.factor;
+
+      // Step 3: Convert to FL OPS
+      const flops = translatedIndex * FL_OPS;
+
+      // Result
+      document.getElementById("result").innerText = "FLOPS: " + flops.toFixed(3);
+
+      // Comparison (Tier System)
+let comparisonText = flops > FL_OPS
+  ? `<span class="good">Above Frontier League Average</span>`
+  : `<span class="bad">Below Frontier League Average</span>`;
+
+document.getElementById("comparison").innerHTML = comparisonText;
+
+let tier = "";
+
+if (flops >= 0.900) tier = "Elite";
+else if (flops >= 0.800) tier = "Above Average";
+else if (flops >= 0.720) tier = "Average";
+else if (flops >= 0.650) tier = "Below Average";
+else tier = "Replacement Level";
+
+document.getElementById("comparison").innerHTML += `<br>Tier: ${tier}`;
+
+      // 🔥 Walkthrough steps
+      document.getElementById("steps").innerHTML = `
+        <div class="step">
+          <strong>Step 1: Regression to the Mean</strong><br>
+          I regress extreme OPS values toward league average to stabilize small-sample performance.<br>
+          <span class="formula">
+            Adjusted OPS = (${playerOps.toFixed(3)} × 0.8) + (${league.ops} × 0.2) = ${adjustedOps.toFixed(3)}
+          </span>
+        </div>
+
+        <div class="step">
+          <strong>Step 2: Calculate OPS Index</strong><br>
+          This measures performance relative to league average.<br>
+          <span class="formula">
+            OPS Index = ${adjustedOps.toFixed(3)} ÷ ${league.ops} = ${opsIndex.toFixed(3)}
+          </span>
+        </div>
+
+        <div class="step">
+          <strong>Step 3: Apply Translation Factor</strong><br>
+          This adjusts for league difficulty.<br>
+          <span class="formula">
+            Translated Index = ${opsIndex.toFixed(3)} × ${league.factor} = ${translatedIndex.toFixed(3)}
+          </span>
+        </div>
+
+        <div class="step">
+          <strong>Step 4: Convert to Frontier League OPS</strong><br>
+          I scale the index to Frontier League environment.<br>
+          <span class="formula">
+            FLOPS = ${translatedIndex.toFixed(3)} × ${FL_OPS} = ${flops.toFixed(3)}
+          </span>
+        </div>
+<div style="margin-top:20px; font-size:12px; opacity:0.7;">
+  Estimates based on league averages and translation factors. Actual performance may vary due to park effects, sample size, and player development.
+</div>
+      `;
+    }
+  </script>
+
+</body>
+</html>
